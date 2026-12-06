@@ -37,6 +37,36 @@ module spi_slave_tb;
         end
     endtask
 
+        // helper 3: act as the SPI master, mode 0, MSB first, one 16-bit frame
+    // every phase lasts 6 chip clocks, so the slave has time to see each edge
+    task send_frame(input [15:0] data);
+        integer i;
+        begin
+            spi_cs_n = 0;                    // select the slave
+            repeat (6) @(posedge clk);       // gap between CS low and the first clock
+            for (i = 15; i >= 0; i = i - 1) begin
+                spi_mosi = data[i];          // put the bit out while SCLK is low
+                repeat (6) @(posedge clk);
+                spi_sclk = 1;                // rising edge: the slave samples here
+                repeat (6) @(posedge clk);
+                spi_sclk = 0;                // falling edge
+            end
+            repeat (6) @(posedge clk);
+            spi_cs_n = 1;                    // end of frame
+            repeat (6) @(posedge clk);
+        end
+    endtask
+
+    // helper 4: compare a 16-bit value
+    task check16(input [15:0] actual, input [15:0] expected, input [8*14-1:0] name);
+        begin
+            if (actual !== expected) begin
+                $display("FAIL: %0s = %h expected %h", name, actual, expected);
+                errors = errors + 1;
+            end
+        end
+    endtask
+
     initial begin
         $dumpfile("sim/spi_slave.vcd");
         $dumpvars(0, spi_slave_tb);
@@ -97,6 +127,15 @@ module spi_slave_tb;
         tick;
         check1(dut.mosi_s2, 1'b1, "mosi_s2");
 
+                // Test 6: send a write frame to address 0x03 with data 0x3C
+        // frame = R/W=1, address 0000011, data 00111100 = 16'h833C
+        send_frame(16'h833C);
+        check16(dut.shift_reg, 16'h833C, "shift_reg");
+        check1(dut.bit_count == 5'd0, 1'b1, "bit_count==0");
+
+        // Test 7: another frame, check that the register holds the new value
+        send_frame(16'h05A5);
+        check16(dut.shift_reg, 16'h05A5, "shift_reg");
         if (errors == 0)
             $display("ALL TESTS PASSED");
         else

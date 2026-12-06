@@ -21,6 +21,11 @@ module spi_slave (
     wire cs_falling;    // frame starts (CS just went low)
     wire cs_rising;     // frame ends   (CS just went high)
 
+    // receive path
+    reg [15:0] shift_reg;
+    reg [4:0]  bit_count;
+
+    // block 1: synchronizers and delayed copies
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             // idle levels: SCLK low (mode 0), CS not selected, MOSI low
@@ -52,5 +57,22 @@ module spi_slave (
     assign sclk_falling = ~sclk_s2 &  sclk_delayed;
     assign cs_falling   = ~cs_n_s2 &  cs_n_delayed;
     assign cs_rising    =  cs_n_s2 & ~cs_n_delayed;
+
+    // block 2: shift register and bit counter
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            shift_reg <= 16'h0000;
+            bit_count <= 5'd0;
+        end else begin
+            if (cs_n_s2) begin
+                // CS high: not in a frame, hold the counter at 0
+                bit_count <= 5'd0;
+            end else if (sclk_rising) begin
+                // CS low and SCLK just rose: take one bit in
+                shift_reg <= {shift_reg[14:0], mosi_s2};
+                bit_count <= bit_count + 5'd1;
+            end
+        end
+    end
 
 endmodule
