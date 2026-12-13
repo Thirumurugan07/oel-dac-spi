@@ -7,7 +7,7 @@ Rule: one module at a time. A module is done when its document, diagram, testben
 | Order | Module | Purpose (short) | Document | Status |
 |---|---|---|---|---|
 | 1 | `sync_2ff` | Two flip-flop synchronizer for one asynchronous input bit. Used three times (SCLK, MOSI, CS_n) | `../01_synchronizer.md` | RTL and testbench written, not yet run |
-| 2 | `spi_edge_detect` | Turns a synchronized level into one-clock pulses on rising and falling edges | not started | not started |
+| 2 | `edge_detect` | Turns a synchronized level into one-clock pulses on rising and falling edges | `../02_edge_detection.md` | RTL and testbench written, not yet run |
 | 3 | `spi_rx_shift` | Collects 16 bits and counts them | not started | not started |
 | 4 | `spi_frame_ctrl` | Decides when a frame is complete, produces the write strobe, address and data | not started | not started |
 | 5 | `spi_slave` | Top level that connects modules 1 to 4 | not started | not started |

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" font-family="sans-serif">
+<rect width="680" height="360" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#222" stroke-width="1.5"/></marker></defs>
+<rect x="45" y="28" width="210" height="110" rx="4" fill="none" stroke="#7F77DD" stroke-dasharray="5 3"/>
+<text x="52" y="43" font-size="11" fill="#534AB7">sync_2ff (phase 1)</text>
+<rect x="282" y="56" width="368" height="250" rx="4" fill="none" stroke="#1D9E75" stroke-dasharray="5 3"/>
+<text x="290" y="72" font-size="11" fill="#0F6E56">edge_detect (phase 2)</text>
+<rect x="60" y="50" width="70" height="70" rx="4" fill="#e1f5ee" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="95" y="68" font-size="12" text-anchor="middle" fill="#085041" font-weight="500">FF1</text>
+<text x="67" y="89" font-size="12" fill="#222">D</text><text x="123" y="89" font-size="12" text-anchor="end" fill="#222">Q</text>
+<polygon points="87,120 95,108 103,120" fill="none" stroke="#222" stroke-width="1.2"/>
+<rect x="170" y="50" width="70" height="70" rx="4" fill="#e1f5ee" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="205" y="68" font-size="12" text-anchor="middle" fill="#085041" font-weight="500">FF2</text>
+<text x="177" y="89" font-size="12" fill="#222">D</text><text x="233" y="89" font-size="12" text-anchor="end" fill="#222">Q</text>
+<polygon points="197,120 205,108 213,120" fill="none" stroke="#222" stroke-width="1.2"/>
+<rect x="300" y="200" width="70" height="70" rx="4" fill="#e1f5ee" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="335" y="218" font-size="12" text-anchor="middle" fill="#085041" font-weight="500">FF3</text>
+<text x="307" y="239" font-size="12" fill="#222">D</text><text x="363" y="239" font-size="12" text-anchor="end" fill="#222">Q</text>
+<polygon points="327,270 335,258 343,270" fill="none" stroke="#222" stroke-width="1.2"/>
+<path d="M20 85 H60" stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="12" y="76" font-size="12" fill="#222">d_async</text>
+<path d="M130 85 H170" stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)"/><text x="150" y="78" font-size="11" text-anchor="middle" fill="#666">ff1</text>
+<path d="M240 85 H470" stroke="#222" stroke-width="1.5" fill="none"/><circle cx="270" cy="85" r="3" fill="#222"/><circle cx="410" cy="85" r="3" fill="#222"/>
+<text x="340" y="101" font-size="12" text-anchor="middle" fill="#222">d_sync</text>
+<path d="M270 85 V235 H300" stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M370 235 H430 V107 H462" stroke="#222" stroke-width="1.5" fill="none"/><circle cx="430" cy="207" r="3" fill="#222"/><path d="M430 207 H470" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="395" y="252" font-size="12" fill="#222">d_prev</text>
+<path d="M410 85 V185 H424 A6 6 0 0 1 436 185 H462" stroke="#222" stroke-width="1.5" fill="none"/>
+<circle cx="466" cy="107" r="4" fill="white" stroke="#222" stroke-width="1.2"/><circle cx="466" cy="185" r="4" fill="white" stroke="#222" stroke-width="1.2"/>
+<path d="M470 74 H492 A22 22 0 0 1 492 118 H470 Z" fill="#eeedfe" stroke="#534AB7" stroke-width="1.2"/>
+<path d="M470 174 H492 A22 22 0 0 1 492 218 H470 Z" fill="#eeedfe" stroke="#534AB7" stroke-width="1.2"/>
+<text x="484" y="100" font-size="11" text-anchor="middle" fill="#3C3489">AND</text><text x="484" y="200" font-size="11" text-anchor="middle" fill="#3C3489">AND</text>
+<path d="M514 96 H620" stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)"/><text x="626" y="100" font-size="12" fill="#0F6E56">rise</text>
+<path d="M514 196 H620" stroke="#222" stroke-width="1.5" fill="none" marker-end="url(#a)"/><text x="626" y="200" font-size="12" fill="#993C1D">fall</text>
+<text x="470" y="134" font-size="12" fill="#222">rise = d_sync · !d_prev</text><text x="470" y="236" font-size="12" fill="#222">fall = !d_sync · d_prev</text>
+<path d="M95 120 V310 H335 V270 M205 120 V310" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="215" y="330" font-size="12" text-anchor="middle" fill="#222">clk, 26 MHz, same net for FF1, FF2 and FF3</text>
+<text x="20" y="352" font-size="11" fill="#666">Circles at gate inputs are inversions. Reset: PROVISIONAL asynchronous clear on every flip-flop (D5), not drawn.</text>
+</svg>

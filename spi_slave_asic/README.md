@@ -4,7 +4,7 @@ Standalone SPI slave for a 130 nm ASIC. Internal system clock 26 MHz, SPI mode 0
 
 Scope: the SPI module only. Nothing radio-specific is part of this project.
 
-Status: project skeleton, preliminary architecture, and module 1 (`sync_2ff`) written. Its testbench has not been run yet. Modules are implemented one at a time, each with its own document, diagram, testbench and results.
+Status: project skeleton, preliminary architecture, and modules 1 (`sync_2ff`) and 2 (`edge_detect`) written. Their testbenches have not been run yet (`make test_sync`, `make test_edge`). Modules are implemented one at a time, each with its own document, diagram, testbench and results.
 
 ## Directory structure
 

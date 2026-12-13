@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="500" viewBox="0 0 680 500" font-family="sans-serif">
+<rect width="680" height="500" fill="white"/>
+<text x="12" y="55" font-size="12" fill="#222">clk</text>
+<text x="12" y="120" font-size="12" fill="#222">sclk_sync</text>
+<text x="12" y="185" font-size="12" fill="#222">sclk_sync_d</text>
+<text x="12" y="250" font-size="12" fill="#222">rise</text>
+<text x="12" y="315" font-size="12" fill="#222">fall</text>
+<line x1="110" y1="36" x2="110" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="110" y="30" font-size="10" text-anchor="middle" fill="#666">0</text>
+<line x1="138" y1="36" x2="138" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="138" y="30" font-size="10" text-anchor="middle" fill="#666">1</text>
+<line x1="166" y1="36" x2="166" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="166" y="30" font-size="10" text-anchor="middle" fill="#666">2</text>
+<line x1="194" y1="36" x2="194" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="194" y="30" font-size="10" text-anchor="middle" fill="#666">3</text>
+<line x1="222" y1="36" x2="222" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="222" y="30" font-size="10" text-anchor="middle" fill="#666">4</text>
+<line x1="250" y1="36" x2="250" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="250" y="30" font-size="10" text-anchor="middle" fill="#666">5</text>
+<line x1="278" y1="36" x2="278" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="278" y="30" font-size="10" text-anchor="middle" fill="#666">6</text>
+<line x1="306" y1="36" x2="306" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="306" y="30" font-size="10" text-anchor="middle" fill="#666">7</text>
+<line x1="334" y1="36" x2="334" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="334" y="30" font-size="10" text-anchor="middle" fill="#666">8</text>
+<line x1="362" y1="36" x2="362" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="362" y="30" font-size="10" text-anchor="middle" fill="#666">9</text>
+<line x1="390" y1="36" x2="390" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="390" y="30" font-size="10" text-anchor="middle" fill="#666">10</text>
+<line x1="418" y1="36" x2="418" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="418" y="30" font-size="10" text-anchor="middle" fill="#666">11</text>
+<line x1="446" y1="36" x2="446" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="446" y="30" font-size="10" text-anchor="middle" fill="#666">12</text>
+<line x1="474" y1="36" x2="474" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="474" y="30" font-size="10" text-anchor="middle" fill="#666">13</text>
+<line x1="502" y1="36" x2="502" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="502" y="30" font-size="10" text-anchor="middle" fill="#666">14</text>
+<line x1="530" y1="36" x2="530" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="530" y="30" font-size="10" text-anchor="middle" fill="#666">15</text>
+<line x1="558" y1="36" x2="558" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="558" y="30" font-size="10" text-anchor="middle" fill="#666">16</text>
+<line x1="586" y1="36" x2="586" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="586" y="30" font-size="10" text-anchor="middle" fill="#666">17</text>
+<line x1="614" y1="36" x2="614" y2="330" stroke="#ddd" stroke-width="0.6"/>
+<text x="614" y="30" font-size="10" text-anchor="middle" fill="#666">18</text>
+<text x="12" y="30" font-size="10" fill="#666">clock edge</text>
+<path d="M100 62 H110 V40 H124 V62 H138 V40 H152 V62 H166 V40 H180 V62 H194 V40 H208 V62 H222 V40 H236 V62 H250 V40 H264 V62 H278 V40 H292 V62 H306 V40 H320 V62 H334 V40 H348 V62 H362 V40 H376 V62 H390 V40 H404 V62 H418 V40 H432 V62 H446 V40 H460 V62 H474 V40 H488 V62 H502 V40 H516 V62 H530 V40 H544 V62 H558 V40 H572 V62 H586 V40 H600 V62 H614 V40 H628 V62 H642" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 127 H168 V105 H336 V127 H532 V105 H642" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 192 H196 V170 H364 V192 H560 V170 H642" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 257 H168 V235 H196 V257 H532 V235 H560 V257 H642" stroke="#0F6E56" stroke-width="2" fill="none"/>
+<path d="M100 322 H336 V300 H364 V322 H642" stroke="#993C1D" stroke-width="2" fill="none"/>
+<text x="12" y="364" font-size="12" fill="#A32D2D">level (wrong)</text>
+<text x="12" y="388" font-size="12" fill="#0F6E56">edge (right)</text>
+<circle cx="194" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="222" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="250" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="278" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="306" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="334" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="558" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="586" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="614" cy="360" r="4.5" fill="#A32D2D"/>
+<circle cx="194" cy="384" r="4.5" fill="#0F6E56"/>
+<circle cx="558" cy="384" r="4.5" fill="#0F6E56"/>
+<text x="20" y="414" font-size="12" fill="#333">Illustration: SCLK 2 MHz (500 ns = 13 clock periods, HIGH for 6 here), clk 26 MHz (38.46 ns).</text>
+<text x="20" y="432" font-size="12" fill="#333">Dots mark the clock edges at which a shift would happen.</text>
+<text x="20" y="450" font-size="12" fill="#333">Level rule: shift at every edge where sclk_sync is HIGH, 6 or 7 times per HIGH interval.</text>
+<text x="20" y="468" font-size="12" fill="#333">Edge rule: one shift, at the edge that follows the rise pulse.</text>
+<text x="20" y="486" font-size="12" fill="#333">Synchronized signals change just after a rising clk edge (clock-to-output delay, drawn exaggerated).</text>
+</svg>
