@@ -1,0 +1,43 @@
+# SPI slave ASIC module
+
+Standalone SPI slave for a 130 nm ASIC. Internal system clock 26 MHz, SPI mode 0, 16-bit frame (1 R/W bit, 7 address bits, 8 data bits). The SPI pins are asynchronous to the internal clock, so the design samples them with the internal clock (oversampling).
+
+Scope: the SPI module only. Nothing radio-specific is part of this project.
+
+Status: project skeleton and preliminary architecture. No RTL has been written in this project yet. Modules are implemented one at a time, each with its own document, diagram, testbench and results.
+
+## Directory structure
+
+| Directory | Content |
+|---|---|
+| `rtl/` | Synthesizable Verilog, one module per file |
+| `tb/` | Testbenches (Icarus Verilog now, cocotb later) |
+| `docs/` | Markdown documentation. Start with `docs/architecture.md` |
+| `docs/modules/` | One document per module, written from `docs/module_template.md` |
+| `docs/img/` | Images used by the documents (timing diagrams, GTKWave screenshots) |
+| `diagrams/` | Editable Draw.io files (`.drawio`). Open them at https://app.diagrams.net or in the Draw.io desktop app |
+| `sim/waveforms/` | Simulation waveform files (`.vcd`, `.gtkw`) kept for documentation |
+
+## How to read the documentation
+
+The documents are written for analog and mixed-signal engineers. Verilog knowledge is not needed. Each module document explains what physically exists on the chip (flip-flops, gates, wires), how it behaves in time, and what to check in layout and test.
+
+Reading order:
+
+1. `docs/architecture.md`: the whole module at system level.
+2. `docs/open_decisions.md`: everything that is not confirmed yet (TBD).
+3. `docs/modules/README.md`: list and order of the module documents.
+
+## Conventions
+
+- Boolean equations: `·` is AND, `+` is OR, `!A` is NOT A.
+- `TBD` means not confirmed. Nothing marked TBD is a specification.
+- A value taken from an analysis and not from a requirement is marked "preliminary".
+
+## Make targets
+
+Run `make help`. Simulation targets are added together with the first module.
+
+## Tools
+
+Verilog, Icarus Verilog (`iverilog -g2012`, `vvp`), GTKWave, Make. Cocotb is introduced later.

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="sans-serif">
+<rect width="680" height="330" fill="white"/>
+<text x="20" y="89" font-size="13" fill="#222">cs_n</text>
+<text x="20" y="159" font-size="13" fill="#222">spi_sclk</text>
+<text x="20" y="229" font-size="13" fill="#222">spi_mosi</text>
+<line x1="135" y1="125" x2="135" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="165" y1="125" x2="165" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="195" y1="125" x2="195" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="225" y1="125" x2="225" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="255" y1="125" x2="255" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="285" y1="125" x2="285" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="315" y1="125" x2="315" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="345" y1="125" x2="345" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="375" y1="125" x2="375" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="405" y1="125" x2="405" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="435" y1="125" x2="435" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="465" y1="125" x2="465" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="495" y1="125" x2="495" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="525" y1="125" x2="525" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="555" y1="125" x2="555" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<line x1="585" y1="125" x2="585" y2="255" stroke="#999" stroke-width="0.7" stroke-dasharray="3 3"/>
+<path d="M100 70 H115 V100 H615 V70 H640" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 170 H135 V140 H150 V170 H165 V140 H180 V170 H195 V140 H210 V170 H225 V140 H240 V170 H255 V140 H270 V170 H285 V140 H300 V170 H315 V140 H330 V170 H345 V140 H360 V170 H375 V140 H390 V170 H405 V140 H420 V170 H435 V140 H450 V170 H465 V140 H480 V170 H495 V140 H510 V170 H525 V140 H540 V170 H555 V140 H570 V170 H585 V140 H600 V170 H640" stroke="#222" stroke-width="1.5" fill="none"/>
+<polygon points="120,225 124,210 146,210 150,225 146,240 124,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="135" y="229" font-size="11" text-anchor="middle" fill="#222">1</text>
+<polygon points="150,225 154,210 176,210 180,225 176,240 154,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="165" y="229" font-size="11" text-anchor="middle" fill="#222">2</text>
+<polygon points="180,225 184,210 206,210 210,225 206,240 184,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="195" y="229" font-size="11" text-anchor="middle" fill="#222">3</text>
+<polygon points="210,225 214,210 236,210 240,225 236,240 214,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="225" y="229" font-size="11" text-anchor="middle" fill="#222">4</text>
+<polygon points="240,225 244,210 266,210 270,225 266,240 244,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="255" y="229" font-size="11" text-anchor="middle" fill="#222">5</text>
+<polygon points="270,225 274,210 296,210 300,225 296,240 274,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="285" y="229" font-size="11" text-anchor="middle" fill="#222">6</text>
+<polygon points="300,225 304,210 326,210 330,225 326,240 304,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="315" y="229" font-size="11" text-anchor="middle" fill="#222">7</text>
+<polygon points="330,225 334,210 356,210 360,225 356,240 334,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="345" y="229" font-size="11" text-anchor="middle" fill="#222">8</text>
+<polygon points="360,225 364,210 386,210 390,225 386,240 364,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="375" y="229" font-size="11" text-anchor="middle" fill="#222">9</text>
+<polygon points="390,225 394,210 416,210 420,225 416,240 394,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="405" y="229" font-size="11" text-anchor="middle" fill="#222">10</text>
+<polygon points="420,225 424,210 446,210 450,225 446,240 424,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="435" y="229" font-size="11" text-anchor="middle" fill="#222">11</text>
+<polygon points="450,225 454,210 476,210 480,225 476,240 454,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="465" y="229" font-size="11" text-anchor="middle" fill="#222">12</text>
+<polygon points="480,225 484,210 506,210 510,225 506,240 484,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="495" y="229" font-size="11" text-anchor="middle" fill="#222">13</text>
+<polygon points="510,225 514,210 536,210 540,225 536,240 514,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="525" y="229" font-size="11" text-anchor="middle" fill="#222">14</text>
+<polygon points="540,225 544,210 566,210 570,225 566,240 544,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="555" y="229" font-size="11" text-anchor="middle" fill="#222">15</text>
+<polygon points="570,225 574,210 596,210 600,225 596,240 574,240" fill="#e8f1fb" stroke="#222" stroke-width="1"/>
+<text x="585" y="229" font-size="11" text-anchor="middle" fill="#222">16</text>
+<rect x="120" y="268" width="28" height="22" fill="#eee" stroke="#555"/>
+<text x="134" y="283" font-size="11" text-anchor="middle" fill="#222">R/W</text>
+<rect x="152" y="268" width="208" height="22" fill="#e1f5ee" stroke="#555"/>
+<text x="256" y="283" font-size="11" text-anchor="middle" fill="#222">address (7 bits)</text>
+<rect x="364" y="268" width="236" height="22" fill="#eeedfe" stroke="#555"/>
+<text x="482" y="283" font-size="11" text-anchor="middle" fill="#222">data (8 bits)</text>
+<text x="20" y="48" font-size="12" fill="#444">Mode 0. Dotted lines: rising SCLK edges, where the slave samples MOSI (after synchronization).</text>
+<text x="20" y="312" font-size="12" fill="#444">Numbers in MOSI cells: transmission order (1 = first bit sent). Bit order inside the fields is TBD (D3).</text>
+<text x="20" y="326" font-size="12" fill="#444">Field order R/W, address, data follows the task description. R/W polarity is TBD (D2).</text>
+</svg>
