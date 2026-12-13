@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="420" viewBox="0 0 680 420" font-family="sans-serif">
+<rect width="680" height="420" fill="white"/>
+<text x="12" y="69" font-size="12" fill="#222">clk</text>
+<text x="12" y="139" font-size="12" fill="#222">d_async</text>
+<text x="12" y="209" font-size="12" fill="#222">FF1 Q</text>
+<text x="12" y="279" font-size="12" fill="#222">FF2 Q (q_sync)</text>
+<rect x="271.5" y="183" width="63.0" height="44" fill="#fdecc8" stroke="none"/>
+<line x1="271.5" y1="38" x2="271.5" y2="300" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="271.5" y="30" font-size="12" text-anchor="middle" fill="#444">E1</text>
+<line x1="334.5" y1="38" x2="334.5" y2="300" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="334.5" y="30" font-size="12" text-anchor="middle" fill="#444">E1 + 15 ns</text>
+<line x1="433.1" y1="38" x2="433.1" y2="300" stroke="#999" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="433.1" y="30" font-size="12" text-anchor="middle" fill="#444">E2</text>
+<path d="M100 80 H110.0 V50 H190.8 V80 H271.5 V50 H352.3 V80 H433.1 V50 H513.9 V80 H594.6 V50 H650" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 150 H269.6 V120 H650" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M100 220 H271.5 V205 L278.5 208.6 L285.5 201.8 L292.5 207.8 L299.5 202.6 L306.5 207.0 L313.5 203.4 L320.5 206.2 L327.5 204.2 L334.5 205.4 L334.5 205 C337.5 198 339.5 192 343.5 190 H650" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="303.0" y="244" font-size="11" text-anchor="middle" fill="#7a4b00">FF1 metastable</text>
+<path d="M100 290 H433.1 V260 H650" stroke="#222" stroke-width="1.5" fill="none"/>
+<line x1="334.5" y1="316" x2="433.1" y2="316" stroke="#185FA5" stroke-width="1.2"/>
+<line x1="334.5" y1="311" x2="334.5" y2="321" stroke="#185FA5" stroke-width="1.2"/>
+<line x1="433.1" y1="311" x2="433.1" y2="321" stroke="#185FA5" stroke-width="1.2"/>
+<text x="383.8" y="334" font-size="11" text-anchor="middle" fill="#185FA5">23.46 ns margin before E2</text>
+<text x="20" y="360" font-size="12" fill="#333">1. d_async changes 0.46 ns before E1, inside the setup and hold window of FF1.</text>
+<text x="20" y="376" font-size="12" fill="#333">2. FF1 goes metastable at E1 and resolves after 15 ns (illustrative value). It settles to 1 here, it could also settle to 0.</text>
+<text x="20" y="392" font-size="12" fill="#333">3. FF2 samples FF1 at E2, 38.46 ns after E1. FF1 has been stable for 23.46 ns, so FF2 captures a clean 1.</text>
+<text x="20" y="408" font-size="12" fill="#333">4. If FF1 had settled to 0, FF2 would capture 0 at E2 and the new value appears one clock later.</text>
+</svg>

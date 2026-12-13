@@ -1,40 +1,67 @@
 # SPI slave: preliminary system architecture
 
-Status: preliminary. Nothing in this document has been implemented or simulated in this project yet. Items marked TBD are not confirmed, see `open_decisions.md`.
+Status: preliminary. Nothing in this document has been implemented or simulated as a complete SPI slave. Items marked TBD are not confirmed, see `open_decisions.md`. The first module, `sync_2ff`, is documented in `01_synchronizer.md`.
+
+Preserved specifications: SPI mode 0, 26 MHz internal clock, 16-bit frame (1 R/W bit, 7 address bits, 8 data bits), internal-clock oversampling.
 
 ## 0. How to read this document for non-Verilog readers
 
 - A flip-flop is an edge-triggered storage element: at each rising edge of the clock it copies its D input to its Q output and holds it until the next edge. Everything in this module is built from flip-flops and simple gates.
 - "Clock domain" means the group of flip-flops that share one clock. This module has one: the internal 26 MHz clock `clk`. The SPI pins come from outside and have no fixed phase relation to it. They are asynchronous.
-- Notation in equations: `·` is AND, `+` is OR, `!A` is NOT A. A name ending in `_s1`, `_s2` is a signal after one or two synchronizer flip-flops. A name ending in `_d` is a one-clock delayed copy.
+- Notation in equations: `·` is AND, `+` is OR, `!A` is NOT A. A name ending in `_sync` is a signal after the two-flip-flop synchronizer. A name ending in `_d` is a one-clock delayed copy.
+- Colours in the diagram: blue is the data path, green is the control path, grey dashed is a provisional or unresolved interface, black is the clock and reset distribution.
 
 ## 1. Purpose
 
-The module receives commands from an external SPI controller and presents them to the chip's register interface as a clean, synchronous write strobe with address and data. Later it will also return read data on MISO.
+The module receives commands from an external SPI controller and presents them to the chip's register interface as a clean, synchronous write strobe with address and write data. For a read command it takes the read data from the register interface and sends it back on MISO.
 
 It exists because the SPI pins are asynchronous to the internal clock. Feeding them straight into flip-flops of the internal clock risks metastability and false edges. The architecture therefore samples every SPI pin with the internal clock, cleans it up, and does all processing in the internal clock domain. This is called oversampling: the internal clock is much faster than SCLK, so SCLK is treated as ordinary data.
 
 ## 2. Physical hardware structure
 
-All flip-flops use the internal clock `clk`. There is no second clock and no clock derived from SCLK.
+All flip-flops use the internal clock `clk`. There is no second clock and no clock derived from SCLK. Every sequential block receives `clk` and `rst_n` from one common distribution (black in the diagram). The reset implementation is provisional (D5).
 
-| Part | Flip-flops (preliminary) | Other logic |
-|---|---|---|
-| Input synchronizers | 2 per pin, for 3 pins (SCLK, CS, MOSI): 6 | none |
-| Edge detection | 1 delayed copy for SCLK, 1 for CS: 2 | 4 two-input gates (AND with one inverted input) |
-| Shift register | 16 | 16 two-input multiplexers (hold or shift) |
-| Bit counter | 4 or 5, width TBD | incrementer, reset-to-zero path |
-| Frame control | 1 write strobe, 7 address, 8 data: 16 outputs registered. A "done" flag may be added (D8) | AND gates, 4-input AND for the count compare |
-| Reset synchronizer | TBD (D5) | |
-| MISO stage | TBD (D6) | |
+| Block | Type | Flip-flops (preliminary estimate) | Other logic |
+|---|---|---|---|
+| 3 x `sync_2ff` (SCLK, CS_n, MOSI) | data and control | 2 each, 6 in total | none between the two stages |
+| Edge detector | control | 1 delayed copy of synchronized SCLK | 2 gates (AND with one inverted input) for rising and falling pulse |
+| Bit counter | control | 4 or 5, width TBD | incrementer, clear |
+| Frame controller | control | a few state and strobe flip-flops, count TBD | AND/OR gates for the enables and the write strobe |
+| 16-bit RX shift register | data | 16 | 16 two-input multiplexers (hold or shift) |
+| Command decode | control | none or few, TBD | combinational decode of header bits |
+| 8-bit TX shift register | data | 8 | 8 multiplexers (load, shift or hold) |
+| MISO output stage | TBD | TBD | pad and enable TBD (D6) |
 
-Rough total for the receive path: 40 to 45 flip-flops. This is an estimate for planning, not a design result.
+All counts are planning estimates, not design results.
 
 ## 3. Structural diagram
 
 Editable file: `../diagrams/spi_slave_architecture.drawio`. Open it at https://app.diagrams.net.
 
-The signal flow is: pins, synchronizers, edge detection, shift register and counter, frame control, register interface. Yellow dashed blocks (reset synchronizer, MISO stage) are not specified yet.
+The module boundary is the dashed purple rectangle. Everything inside it is the SPI protocol engine. The external SPI controller (left) and the register interface (right) are outside it.
+
+### 3.1 Corrections to the previous diagram, and why
+
+The earlier diagram drew the module as one chain: synchronizers, edge detection, shift register, frame control, output. That is wrong, because the signals take different routes. Each correction below states what changed and why.
+
+| # | Correction | Purpose |
+|---|---|---|
+| 1 | Three independent two-stage synchronizers for SCLK, MOSI and CS_n | Each pin is asynchronous and independent. One synchronizer per pin is required. They must not share flip-flops. |
+| 2 | Synchronized SCLK goes only to the edge detector | SCLK is used to decide when to act. It is a timing reference and carries no data. |
+| 3 | Synchronized MOSI goes directly to the RX shift register | MOSI is data. It must not pass through control logic, which would add delay and could misalign it with the SCLK edge pulse. MOSI and SCLK have the same synchronizer latency, so they stay aligned. |
+| 4 | Synchronized CS_n goes directly to the frame controller | CS_n marks the frame boundaries. The frame controller needs its level, and its edges. |
+| 5 | Rising and falling edge pulses go to the frame controller | The frame controller times every action from these pulses. |
+| 6 | Frame controller drives `rx_shift_en`, `cnt_en`, `cnt_clr`, `tx_load`, `tx_shift_en` and `reg_we` | The datapath blocks do not decide anything. One controller sequences them. This is the control/datapath split. |
+| 7 | Bit counter returns `bit_pos, done` to the frame controller | The controller must know where it is in the frame, for header timing and for frame completion. |
+| 8 | RX shift register and bit counter are separate blocks | They do different jobs: the register stores data, the counter keeps position. They are verified separately. |
+| 9 | Command decode block between the RX shift register and the frame controller and register interface | The R/W bit and the address are known after the first 8 bits. Decoding them then, and not at the end of the frame, allows a read to be evaluated within the same frame. The write data comes from the completed 16-bit frame. |
+| 10 | 8-bit TX shift register loaded in parallel from `reg_rdata` | MISO sends bits one at a time. The register interface provides the data in parallel. The shift register converts it. |
+| 11 | TX shift register feeds the MISO output stage | Separates the data conversion from the pad behaviour, which is TBD (D6). |
+| 12 | Common `clk` and `rst_n` distribution to every sequential block | Shows that there is one clock domain and one reset source (reset strategy TBD, D5). |
+| 13 | Register interface outside the module boundary | The SPI engine produces `reg_we`, `reg_addr`, `reg_wdata` and takes `reg_rdata`. It does not contain registers. The register map is not part of this project (D4). |
+| 14 | Module boundary redrawn around all internal blocks | Only the external controller and the register interface are outside. The MISO output stage is inside. The `spi_miso` pin leaves through the boundary. |
+| 15 | Blue data, green control, grey dashed provisional, black clock and reset | The paths can be told apart at a glance. |
+| 16 | Rearranged blocks, wider gutters, jump arcs at crossings | No overlapping blocks. A few crossings remain, all with the clock and reset distribution, which has to reach blocks in every row. |
 
 ## 4. Inputs and outputs
 
@@ -47,26 +74,41 @@ The signal flow is: pins, synchronizers, edge detection, shift register and coun
 | `spi_sclk` | in | 1 | asynchronous | | SPI clock. Idle low in mode 0 |
 | `spi_cs_n` | in | 1 | asynchronous | low | Chip select |
 | `spi_mosi` | in | 1 | asynchronous | | Controller to peripheral data |
-| `spi_miso` | out | 1 | TBD (D6) | | Peripheral to controller data. Not designed yet |
+| `spi_miso` | out | 1 | TBD (D6) | | Peripheral to controller data |
 
-### Register interface (internal side)
+### Register interface (outside the module)
 
 | Signal | Direction | Width | Clock domain | Description |
 |---|---|---|---|---|
-| `we` | out | 1 | `clk` | Write strobe, high for one clock period when a complete write frame has arrived |
-| `addr` | out | 7 | `clk` | Register address from the frame. Valid while `we` is high |
-| `wdata` | out | 8 | `clk` | Write data from the frame. Valid while `we` is high |
-| `rdata` | in | 8 | `clk` | Read data from the register file. Used by the read path (TBD) |
+| `reg_we` | out | 1 | `clk` | Write enable, one clock wide, when a complete write frame has arrived |
+| `reg_addr` | out | 7 | `clk` | Register address from the header |
+| `reg_wdata` | out | 8 | `clk` | Write data from the completed frame. Valid while `reg_we` is high |
+| `reg_rdata` | in | 8 | `clk` | Read data for the addressed register. Timing TBD (D6) |
 
-The register map behind this interface is not part of this project (D4).
+### Internal signals
+
+| Signal | From | To | Kind | Description |
+|---|---|---|---|---|
+| `sclk_sync` | SCLK synchronizer | Edge detector | control | Synchronized SCLK |
+| `cs_n_sync` | CS_n synchronizer | Frame controller | control | Synchronized chip select |
+| `mosi_sync` | MOSI synchronizer | RX shift register | data | Synchronized MOSI |
+| `sclk_rise`, `sclk_fall` | Edge detector | Frame controller | control | One-clock pulses |
+| `rx_shift_en` | Frame controller | RX shift register | control | Shift one bit in |
+| `cnt_en`, `cnt_clr` | Frame controller | Bit counter | control | Count, clear |
+| `bit_pos`, `done` | Bit counter | Frame controller | control | Position in the frame, and completion |
+| `rx_data` | RX shift register | Command decode | data | Parallel contents, 16 bits |
+| `hdr_valid`, `is_read` | Command decode | Frame controller | control | Header decoded. Command type. Polarity of R/W TBD (D2) |
+| `tx_load`, `tx_shift_en` | Frame controller | TX shift register | control | Load read data, shift one bit out |
+| `tx_bit` | TX shift register | MISO output stage | data | Serial output bit |
 
 ## 5. Operating principle
 
-1. Idle. CS is high. The shift register and counter are idle and the counter is held at zero.
-2. Frame start. The controller pulls CS low. After synchronization the module sees a falling edge on CS and starts listening.
-3. Bits. The controller sends 16 SCLK pulses. In mode 0, SCLK idles low, the controller changes MOSI while SCLK is low, and the slave samples MOSI at the rising SCLK edge. At each rising edge (seen through the synchronizer) the module shifts the MOSI value into the shift register and increments the counter.
-4. Frame complete. At the 16th rising edge the last bit is the one on `mosi_s2`, not yet in the shift register. The module forms the complete frame from the 15 stored bits plus `mosi_s2`. If the R/W bit has the write level, `we` is set for one clock and `addr` and `wdata` are loaded from the frame.
-5. Frame end. The controller raises CS. The module returns to idle. If CS rises before 16 clocks, the frame is dropped and no write occurs (working assumption, D7).
+1. Idle. CS_n is high. The bit counter is held cleared.
+2. Frame start. The controller pulls CS_n low. After synchronization the frame controller sees it, releases the counter clear, and starts listening.
+3. Bits. The controller sends 16 SCLK pulses. In mode 0, SCLK idles low, the controller changes MOSI while SCLK is low, and the slave samples MOSI at the rising SCLK edge. For each `sclk_rise` the frame controller issues `rx_shift_en` and `cnt_en`. The RX shift register takes in `mosi_sync` and the counter advances.
+4. Header. After the first 8 bits, the R/W bit and the 7 address bits are in the RX shift register. The command decode block reports `hdr_valid` and `is_read`, and puts `reg_addr` on the register interface. For a read, the register interface can now present `reg_rdata` for that address while the frame is still running. The frame controller issues `tx_load` and `tx_shift_en`. The exact bit position where the first MISO bit appears is TBD (D6).
+5. Frame complete. After the 16th rising edge, the RX shift register holds the whole frame. If the command is a write, `reg_we` pulses for one clock with `reg_addr` and `reg_wdata` valid.
+6. Frame end. The controller raises CS_n. The module returns to idle. If CS_n rises before 16 clocks, the frame is dropped and no write occurs (working assumption, D7).
 
 Frame layout, in transmission order: 1 R/W bit, 7 address bits, 8 data bits. Bit order within the fields is TBD (D3). R/W polarity is TBD (D2).
 
@@ -76,9 +118,9 @@ Timing of one frame at the pins:
 
 ### Latency of the oversampling approach (preliminary analysis)
 
-A pin edge reaches the first synchronizer flip-flop at the next clock edge (0 to 1 clock periods later) and the second one a period after that. The edge pulse is high for one period, and the registers that use it update at the end of it. In total an SCLK edge has an effect 2 to 3 internal clock periods after it happens at the pin, which is about 77 to 115 ns at 26 MHz (period 38.5 ns).
+The synchronizer alone adds between 1 and 2 clock periods (38.46 to 76.92 ns at 26 MHz), derived in `01_synchronizer.md`. The edge pulse adds one more stage before the registers act. In total an SCLK edge has an effect 2 to 3 internal clock periods after it happens at the pin, about 77 to 115 ns.
 
-CS, SCLK and MOSI take the same path, so they keep their relative timing, within about one clock period of uncertainty from the asynchronous sampling.
+CS_n, SCLK and MOSI take the same path, so they keep their relative timing, within about one clock period of uncertainty from the asynchronous sampling.
 
 ### Frequency limit (preliminary, not a specification)
 
@@ -86,95 +128,85 @@ Each SCLK phase must last long enough that the synchronizer cannot miss it. A ru
 
 ## 6. Boolean equations
 
-All signals are single bits unless noted. Registers update at the rising edge of `clk`. "`X_next`" is the value after the edge.
+Signals are single bits unless noted. Registers update at the rising edge of `clk`.
 
-Synchronizers (one pair per pin):
+Synchronizers (one per pin, see `01_synchronizer.md`): each `X_sync` equals `X` delayed by two clock edges.
 
-- `sclk_s1_next = spi_sclk`, `sclk_s2_next = sclk_s1`
-- `cs_n_s1_next = spi_cs_n`, `cs_n_s2_next = cs_n_s1`
-- `mosi_s1_next = spi_mosi`, `mosi_s2_next = mosi_s1`
+Delayed copy and edge pulses (combinational, one clock wide):
 
-Delayed copies:
+- `sclk_sync_d` is `sclk_sync` one clock earlier
+- `sclk_rise = sclk_sync · !sclk_sync_d`
+- `sclk_fall = !sclk_sync · sclk_sync_d`
 
-- `sclk_d_next = sclk_s2`
-- `cs_n_d_next = cs_n_s2`
+Frame controller, receive side (preliminary):
 
-Edge pulses (combinational, one clock wide):
+- `frame_active = !cs_n_sync`
+- `rx_shift_en = frame_active · sclk_rise`
+- `cnt_en = rx_shift_en`
+- `cnt_clr = !frame_active` (counter held at zero while CS_n is high)
 
-- `sclk_rising = sclk_s2 · !sclk_d`
-- `sclk_falling = !sclk_s2 · sclk_d`
-- `cs_falling = !cs_n_s2 · cs_n_d`
-- `cs_rising = cs_n_s2 · !cs_n_d`
+Shift register: when `rx_shift_en = 1`, `rx_data_next = {rx_data[14:0], mosi_sync}`. Otherwise `rx_data_next = rx_data`.
 
-Shift enable:
+Header and completion, for a 4-bit `bit_pos` that counts the bits already shifted in (0 to 15 during the frame):
 
-- `shift_en = !cs_n_s2 · sclk_rising`
+- `hdr_valid = frame_active · b3`, where `b3` is the top bit of `bit_pos`. It becomes 1 when the 8th bit has been shifted in and stays 1 for the rest of the frame.
+- `reg_we_next = rx_shift_en · (bit_pos = 15) · is_write`, where `(bit_pos = 15)` is `b3 · b2 · b1 · b0`. The write enable is registered, so it rises in the same clock in which the 16th bit enters the shift register, and `rx_data` is complete while `reg_we` is high.
+- `is_write = hdr_valid · (R/W bit = write level)`. The write level is TBD (D2). `is_read` is its counterpart.
 
-Shift register (16 bits) and bit counter:
+Transmit side: `tx_load`, `tx_shift_en` and their timing are TBD (D6). The only fixed statement is that the TX shift register is loaded in parallel from `reg_rdata`, 8 bits, and shifts one bit at a time to `tx_bit`.
 
-- If `shift_en` is 1: `shift_reg_next = {shift_reg[14:0], mosi_s2}` and `count_next = count + 1`.
-- If `shift_en` is 0: `shift_reg_next = shift_reg` and `count_next = count`, except that `count_next = 0` when `cs_n_s2 = 1`.
-
-Frame complete and write strobe:
-
-- `last_bit = shift_en · (count = 15)`. For a 4-bit counter, `(count = 15)` is `c3 · c2 · c1 · c0`.
-- `frame = {shift_reg[14:0], mosi_s2}`: bit 15 is the first bit sent, bit 0 the last. The mapping of field bits to this vector depends on the bit order (D3).
-- `we_next = last_bit · rw_is_write`, where `rw_is_write` is the first transmitted bit compared with the write level (D2).
-- `addr_next = frame[address bits]` and `wdata_next = frame[data bits]`, loaded when `last_bit = 1`.
-
-A counter that wraps at 16 would give a second `last_bit` if more than 16 clocks arrive. How to prevent this (done flag, saturating counter, or ignore) is open (D8).
+Counter behaviour beyond 16 clocks is open (D8). A 4-bit counter wraps and would repeat `bit_pos = 15`.
 
 ## 7. Timing diagrams
 
-`img/frame_timing_mode0.svg` shows the pins for one 16-bit frame in mode 0. The internal-signal timing diagram (synchronizer chain, edge pulses, `we`) will be drawn together with the first module documents, from the real simulation waveforms, so it shows what the hardware does.
+`img/frame_timing_mode0.svg` shows the pins for one 16-bit frame in mode 0. The internal-signal timing diagrams (synchronizer chain, edge pulses, enables, `reg_we`) will be drawn together with the module documents from real simulation waveforms, so they show what the hardware does. The synchronizer timing is in `01_synchronizer.md`.
 
 ## 8. Implementation explanation
 
-Not applicable yet. No RTL exists in this project. Each module document will contain its own implementation explanation. Planned structure: one small module per block in the diagram, a top level that only connects them. The module list and order are in `modules/README.md`.
+Only `sync_2ff` exists so far (`../rtl/sync_2ff.v`). The remaining blocks are implemented one at a time. Planned structure: one small module per block in the diagram, and a top level that only connects them. The module list and order are in `modules/README.md`.
 
 ## 9. Real-world ASIC constraints
 
 General points that apply to this architecture. Numbers specific to this project are TBD.
 
-- Metastability. A flip-flop that samples an asynchronous signal near its clock edge can take longer than one period to settle. The second synchronizer flip-flop gives it one full period to resolve. The failure rate depends on the flip-flop's settling behaviour in the 130 nm library, which must be taken from library characterization. The value is TBD.
-- Synchronizer placement. The two flip-flops of one synchronizer must be placed close together with no logic between them. A scan multiplexer or long wire between them reduces the settling time. Physical design must be told.
-- Only single-bit signals cross the boundary. Several asynchronous bits are never sampled as a group, because they can be captured at different edges. That is why all SPI bits are shifted in serially after synchronization, and not captured in parallel.
-- Reset. Asynchronous reset assertion is simple, but its release is asynchronous to the clock. A violation of reset recovery or removal time can leave flip-flops in different states. A reset synchronizer at the top level (asynchronous assert, synchronous release) is the usual remedy. The strategy is TBD (D5).
-- Input pads. SCLK, CS and MOSI come through pads. Their threshold behaviour, filtering and ESD structures affect edge quality. Slow or noisy edges on SCLK can create false edges. Whether the pads have Schmitt-trigger inputs or filters is TBD (D9).
-- Hold timing. Within the internal clock domain, paths between flip-flops need hold fixing like any synchronous design. Static timing analysis covers this. The asynchronous pin-to-first-flip-flop paths are excluded from normal timing checks, and need an explicit false-path or asynchronous constraint agreed with physical design.
-- MISO. The output driver and its enable (high impedance when CS is inactive) depend on the pad cell. TBD (D6).
-- Test. Scan insertion replaces flip-flops with scan flip-flops that have an extra input multiplexer. The synchronizer flip-flops need special treatment, see the placement point above.
-- Power and area. With about 45 flip-flops the area is small compared with the rest of a chip. There is no clock gating in this architecture.
+- Metastability and synchronizer placement: see `01_synchronizer.md`, sections 5 and 9.
+- Only single-bit signals cross the clock boundary. Several asynchronous bits are never sampled as a group, because they can be captured at different edges. That is why all SPI bits are shifted in serially after synchronization.
+- Reset. Asynchronous reset assertion is simple, but its release is asynchronous to the clock. A violation of reset recovery or removal time can leave flip-flops in different states. A reset synchronizer at the top level is the usual remedy. The strategy is TBD (D5).
+- Input pads. SCLK, CS_n and MOSI come through pads. Their threshold behaviour, filtering and ESD structures affect edge quality. Slow or noisy edges on SCLK can create false edges. Whether the pads have Schmitt-trigger inputs or filters is TBD (D9).
+- Hold timing inside the clock domain is handled like in any synchronous design by static timing analysis. The paths from the pins to the first synchronizer flip-flops are asynchronous and need an explicit exception agreed with physical design.
+- MISO. The output driver and its enable (high impedance when CS_n is inactive) depend on the pad cell. TBD (D6).
+- Test. Scan insertion replaces flip-flops with scan flip-flops that have an extra input multiplexer. The synchronizer flip-flops need special treatment.
+- There is no clock gating in this architecture.
 
 ## 10. Verification procedure and results
 
-Verification is planned per module, and also for the complete SPI slave. No test has been run in this project. The result column stays empty until it has.
+Verification is planned per module and for the complete SPI slave. Only `sync_2ff` has a testbench so far, see `01_synchronizer.md`. No complete-slave test has been run.
 
 Planned tests at module level:
 
 | Module | Test | Expected | Result |
 |---|---|---|---|
-| `spi_sync` | A level change at the input appears at the output after 2 clock edges | Output delayed by exactly 2 clocks | not run |
-| `spi_edge_detect` | Rising and falling edges give one-clock pulses, no pulse for a constant level | One pulse per edge | not run |
-| `spi_rx_shift` | 16 clocks shift in a known pattern, counter counts, counter clears when CS is inactive | Register equals the pattern | not run |
-| `spi_frame_ctrl` | A write frame gives exactly one `we` pulse with the right `addr` and `wdata`. A read frame gives none. An early CS rise gives none | As described | not run |
+| `sync_2ff` | see `01_synchronizer.md` | | see there |
+| Edge detector | Rising and falling edges give one-clock pulses, none for a constant level | One pulse per edge | not run |
+| RX shift register and bit counter | 16 enables shift in a known pattern, the counter counts, the counter clears when CS_n is inactive | Register equals the pattern | not run |
+| Frame controller and command decode | A write frame gives exactly one `reg_we` with the right address and data. A read frame gives none. An early CS_n rise gives none. The header is decoded after 8 bits | As described | not run |
+| TX shift register | Parallel load, then serial shift | Bits leave in the order decided in D3 | not run, blocked by D3, D6 |
 
-Planned tests at top level (SPI master model as a task in the testbench):
+Planned tests at top level (SPI master model in the testbench):
 
 | Test | Expected | Result |
 |---|---|---|
-| Write frame at slow SCLK | `we`, `addr`, `wdata` correct | not run |
+| Write frame at slow SCLK | `reg_we`, `reg_addr`, `reg_wdata` correct | not run |
 | Write frames at several SCLK frequencies up to the limit under study | Correct up to the limit, failure mode documented beyond it | not run |
-| Early CS rise, more than 16 clocks, back-to-back frames | Behaviour as decided in D7, D8, D10 | not run |
-| SCLK, CS and MOSI changes at random phases relative to `clk` | No wrong write | not run |
+| Early CS_n rise, more than 16 clocks, back-to-back frames | Behaviour as decided in D7, D8, D10 | not run |
+| SCLK, CS_n and MOSI changes at random phases relative to `clk` | No wrong write | not run |
 | Reset during a frame | Module returns to idle | not run |
-
-Commands and tool versions will be recorded with the first results. Waveforms go to `../sim/waveforms/`.
 
 ## 11. Known limitations and unresolved design decisions
 
 - Maximum SPI frequency, R/W polarity, bit order, register map, reset strategy and MISO timing are all TBD. See D1 to D6 in `open_decisions.md`.
-- Behaviour for an early CS rise, for more than 16 clocks, and for several frames per CS period is not confirmed (D7, D8, D10).
+- Read-response timing (when the first MISO bit appears relative to the header) is not decided. The diagram shows the TX path as provisional for that reason.
+- Behaviour for an early CS_n rise, for more than 16 clocks, and for several frames per CS_n period is not confirmed (D7, D8, D10).
 - Pad behaviour and glitch protection are not known (D9).
-- The flip-flop count and the frequency limit in this document are planning estimates from a paper analysis. They have not been confirmed by synthesis or simulation.
-- The architecture assumes SCLK is much slower than the internal clock. It cannot support an SCLK close to or above the internal clock frequency. If that is ever required, a different architecture is needed (for example SCLK as a clock domain with a handshake across the boundary). The decision rests on D1.
+- The flip-flop counts and the frequency limit are planning estimates from a paper analysis. They have not been confirmed by synthesis or simulation.
+- The architecture assumes SCLK is much slower than the internal clock. If an SCLK close to the internal clock frequency is ever required, a different architecture is needed. The decision rests on D1.

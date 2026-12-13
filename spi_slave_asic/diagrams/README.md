@@ -6,7 +6,8 @@ Open a `.drawio` file at https://app.diagrams.net (File, Open from, Device) or w
 
 | File | Content |
 |---|---|
-| `spi_slave_architecture.drawio` | Preliminary structure of the complete SPI slave |
+| `spi_slave_architecture.drawio` | Preliminary structure of the complete SPI slave: datapath, control path, clock and reset distribution |
+| `synchronizer.drawio` | Structure of `sync_2ff` with D, Q and clock terminals |
 
 Rules:
 

@@ -10,7 +10,7 @@ Everything in this list is TBD. Nothing here may be treated as a specification. 
 | D2 | R/W bit polarity (which level means write) | None. Documents write "write level" and "read level" | Supervisor | Frame control, register interface |
 | D3 | Bit order (MSB first or LSB first), and field order in the frame | Frame drawn with fields R/W, address, data in transmission order. Bit order inside fields TBD | Supervisor | Shift register, frame control, all timing diagrams |
 | D4 | Register map (addresses, names, access types, reset values) | None. This project has no registers of its own | Supervisor / system owner | Register interface, verification |
-| D5 | Reset strategy (asynchronous, synchronous, or asynchronous assert with synchronous release; reset source and polarity) | None | Supervisor / physical design | Every module with flip-flops, top level |
+| D5 | Reset strategy (asynchronous, synchronous, or asynchronous assert with synchronous release; reset source and polarity) | None. `sync_2ff` contains a PROVISIONAL asynchronous active-low clear, marked in the source, only so that simulation starts from a known state | Supervisor / physical design | Every module with flip-flops, top level |
 | D6 | MISO timing requirements (output delay after SCLK edge, hold, high-impedance when CS is inactive, pad type) | None. MISO is not designed yet | Supervisor / pad owner | MISO output stage |
 
 ## Fixed by the task (given, not assumed)

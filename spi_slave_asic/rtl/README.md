@@ -10,4 +10,4 @@ Rules for every file here:
 - No delays (`#`) and no `initial` blocks in RTL.
 - Each module has a document in `docs/modules/` and a testbench in `tb/` before it is called done.
 
-Empty for now.
+Contents: `sync_2ff.v`.
