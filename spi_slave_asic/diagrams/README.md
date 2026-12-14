@@ -8,6 +8,9 @@ Open a `.drawio` file at https://app.diagrams.net (File, Open from, Device) or w
 |---|---|
 | `spi_slave_architecture.drawio` | Preliminary structure of the complete SPI slave: datapath, control path, clock and reset distribution |
 | `synchronizer.drawio` | Structure of `sync_2ff` with D, Q and clock terminals |
+| `edge_detector.drawio` | Structure of `edge_detect` with the two synchronizer flip-flops, the delay flip-flop and the AND and NOT gates |
+| `reset_sync.drawio` | Structure of `reset_sync`: two flip-flops with asynchronous clear |
+| `register_bank.drawio` | Register bank architecture: decoder, shared write-data bus, register slice with write mask, shadow register, active register and override multiplexer, read multiplexer |
 
 Rules:
 

@@ -32,13 +32,13 @@ Count: 2 flip-flops. Two instances with reset value 0 and one with reset value 1
 
 ### PROVISIONAL reset implementation
 
-The reset strategy of the project is not confirmed (open decision D5). To have a known state in simulation, this module contains a placeholder:
+The reset strategy is now confirmed (decision D5 closed on 14.12.2026): asynchronous assertion, synchronous release, produced by `reset_sync` (`03_reset_synchronizer.md`). The `rst_n` of this module is that output. The clear in this module is compatible with it and is unchanged. The comments in the RTL still say PROVISIONAL, which is outdated. The module works like this:
 
 - Asynchronous, active-low reset input `rst_n`.
 - Both flip-flops are cleared to `RESET_VALUE` while `rst_n` is low. The clear acts at once and does not wait for the clock.
 - `RESET_VALUE` is a parameter (default 0). A chip select that is active low would idle at 1.
 
-This is a placeholder. It must not be treated as a specification. It may change when D5 is decided: for example the reset may come from a reset synchronizer, may be synchronous, or the flip-flops may have no reset at all. Every place in the RTL that belongs to this placeholder is marked `PROVISIONAL` in the source.
+The reset values are the idle levels of the SPI pins in mode 0 (0 for SCLK and MOSI, 1 for CS_n). Places in the RTL that carry the old word PROVISIONAL are marked in the source.
 
 ## 3. Structural diagram
 
@@ -53,7 +53,7 @@ Terminals: D (data in), Q (data out), the triangle is the clock input (rising ed
 | Signal | Direction | Width | Clock domain | Active level | Description |
 |---|---|---|---|---|---|
 | `clk` | in | 1 | | rising edge | 26 MHz internal clock |
-| `rst_n` | in | 1 | TBD (D5) | low | PROVISIONAL asynchronous clear |
+| `rst_n` | in | 1 | `clk` (release), asynchronous (assertion) | low | Asynchronous clear, driven by `reset_sync` |
 | `d_async` | in | 1 | asynchronous | | Input to be synchronized |
 | `q_sync` | out | 1 | `clk` | | Synchronized output (FF2) |
 | `RESET_VALUE` | parameter | 1 | | | Value of `q_sync` in reset. Default 0. PROVISIONAL |
@@ -213,7 +213,7 @@ The two flip-flops are written as two separate `always` blocks so that each one 
 - Both flip-flops on the same clock net, with low skew between them. Skew that makes FF2's clock earlier reduces `t_r` by the same amount.
 - Keep synthesis and place-and-route from merging, duplicating, retiming or resizing across the two flip-flops. Tool constraints (such as `dont_touch`) are needed. The exact commands depend on the tool flow and are TBD.
 - The path from the pin to FF1's D input is asynchronous. It is excluded from normal timing checks, with an explicit constraint agreed with physical design. The path FF1 to FF2 is a normal synchronous path and is checked for setup and hold.
-- Reset recovery and removal times apply to both flip-flops while the reset is asynchronous. Whether this stays is the open decision D5.
+- Reset recovery and removal times apply to both flip-flops while the reset is asynchronous. The reset comes from `reset_sync`, so its release is synchronous to `clk`, and recovery and removal are checked by normal timing analysis.
 
 ### Standard-cell metastability characterization
 
@@ -258,7 +258,7 @@ Metastability is an analog effect: the voltage of a node settles slowly, between
 
 ## 11. Known limitations and unresolved design decisions
 
-- The reset implementation is provisional (D5). The asynchronous clear, its polarity and the reset values can all change.
+- The reset strategy is confirmed (D5 closed). The RTL comments still say PROVISIONAL and are outdated.
 - `τ`, `T_w`, `t_cq`, `t_su` and the MTBF target are TBD. Without them the failure rate of this synchronizer is unknown.
 - The latency range excludes the clock-to-output delay and the rare extra delay from metastability.
 - Single bits only. The module must never be used for a bus.

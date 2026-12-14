@@ -27,14 +27,14 @@ No other flip-flops. The two synchronizer flip-flops in the structural diagram b
 
 The outputs are combinational: each is an AND gate fed by the input and by the output of FF3. They are valid shortly after a rising clock edge, and they are meant to be read by flip-flops on the same clock.
 
-### PROVISIONAL reset implementation
+### Reset implementation
 
-The reset strategy of the project is not confirmed (open decision D5). FF3 has a placeholder:
+The reset strategy is now confirmed (decision D5 closed on 14.12.2026): asynchronous assertion, synchronous release, produced by `reset_sync` (`03_reset_synchronizer.md`). FF3 has an asynchronous clear that is compatible with it and is unchanged:
 
 - Asynchronous, active-low clear `rst_n`. While `rst_n` is low, `d_prev` equals `RESET_VALUE`.
 - `RESET_VALUE` is a parameter, default 0. It has to match the level of the input during reset. Section 5.5 explains why.
 
-This is a placeholder and not a specification. It is marked `PROVISIONAL` in the source and may change when D5 is decided.
+The comments in the RTL still say `PROVISIONAL`, which is outdated.
 
 ## 3. Structural diagram
 
@@ -49,7 +49,7 @@ The left dashed box is the synchronizer from module 1, FF1 and FF2. The right da
 | Signal | Direction | Width | Clock domain | Active level | Description |
 |---|---|---|---|---|---|
 | `clk` | in | 1 | | rising edge | 26 MHz internal clock |
-| `rst_n` | in | 1 | TBD (D5) | low | PROVISIONAL asynchronous clear of FF3 |
+| `rst_n` | in | 1 | `clk` (release), asynchronous (assertion) | low | Asynchronous clear of FF3, driven by `reset_sync` |
 | `d_sync` | in | 1 | `clk` | | Input. Must already be synchronized to `clk` |
 | `rise` | out | 1 | `clk` | high | One clock period high for each 0 to 1 transition of `d_sync` |
 | `fall` | out | 1 | `clk` | high | One clock period high for each 1 to 0 transition of `d_sync` |
@@ -112,7 +112,7 @@ If FF3's reset value differs from the level of the input, the detector reports a
 - Input held at 1 and `RESET_VALUE = 0`: `rise` is high from the moment reset is applied, until one clock period after release.
 - Input held at 0 and `RESET_VALUE = 1`: the same for `fall`.
 
-So `RESET_VALUE` has to match the value of the input during reset. In the SPI slave, FF3 and the synchronizer in front of it share the reset and the reset value, so both are cleared to the same level, and no edge is created. For SCLK in mode 0 (idle low) the value is 0. For the active-low chip select, the idle level is 1. These values are part of the provisional reset (D5).
+So `RESET_VALUE` has to match the value of the input during reset. In the SPI slave, FF3 and the synchronizer in front of it share the reset and the reset value, so both are cleared to the same level, and no edge is created. For SCLK in mode 0 (idle low) the value is 0. For the active-low chip select, the idle level is 1. These values are the idle levels of the pins in SPI mode 0.
 
 If the pin is not at its reset level when reset ends, for example the controller has already pulled CS_n low, the synchronizer shows the new level two clock periods later and the detector then reports a genuine edge. Whether the frame controller should accept such a frame is not decided yet.
 
@@ -247,7 +247,7 @@ Waveform: `sim/waveforms/edge_detect.vcd`. In GTKWave, add for instance A: `clk`
 
 ## 11. Known limitations and unresolved design decisions
 
-- The reset implementation is provisional (D5). `RESET_VALUE` must match the level of the input during reset (section 5.5).
+- The reset strategy is confirmed (D5 closed). `RESET_VALUE` must match the level of the input during reset (section 5.5).
 - Whether a frame that is already in progress at reset release should be accepted is not decided.
 - The outputs are combinational and not registered. Registered outputs would remove the combinational timing issue at the cost of one clock period of delay. That decision is open.
 - The delay figures exclude the clock-to-output delay and metastability delay. They are TBD for the library.
